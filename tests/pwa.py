@@ -19,7 +19,7 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/pwa-home.png',full_page=True)
     def check_footer(page):
         expect(page.locator('footer .credit')).to_contain_text('Powered by Team4Stack')
-        expect(page.locator('footer a')).to_have_attribute('href','https://www.team4stack.com/')
+        expect(page.locator('footer a')).to_have_attribute('href','https://www.team4stack.dev/')
         expect(page.locator('.backup, input[type=file]')).to_have_count(0)
 
     check_footer(page)

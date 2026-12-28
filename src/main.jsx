@@ -505,7 +505,7 @@ function App() {
         <div className="credit" dir="ltr" lang="en">
           Powered by{" "}
           <a
-            href="https://www.team4stack.com/"
+            href="https://www.team4stack.dev/"
             target="_blank"
             rel="noopener noreferrer"
           >
