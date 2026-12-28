@@ -26,6 +26,7 @@ let page = file("index.html")
         ) +
       "</style>",
   );
-for (const svg of ["mark.svg", "haram.svg"])
+for (const svg of ["mark.svg"])
   page = page.replaceAll("./" + svg, inline(svg, "image/svg+xml"));
+page = page.replaceAll("./makkah.webp", inline("makkah.webp", "image/webp"));
 writeFileSync("Umrah-Ki-Tayyari.html", page);

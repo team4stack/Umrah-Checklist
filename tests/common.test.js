@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { journey, stages } from "../src/journey.js";
 import { stats, percent } from "../src/common.js";
 import {
   ALL_ITEMS,
@@ -69,4 +70,33 @@ test("shopping list excludes appointments, verification and paperwork", () => {
   assert.ok(ids.includes("ele-06") && ids.includes("car-01"));
   for (const key of ["doc-01", "doc-15", "med-03", "mon-02"])
     assert.ok(!ids.includes(key));
+});
+
+test("shopping starts with luggage and each saved ID appears once in the right phase", () => {
+  const ids = (groups) => groups.flatMap((g) => g.items.map((i) => i.id));
+  assert.equal(new Set(journey.map((g) => g.id)).size, journey.length);
+  assert.equal(ids(journey).length, ITEM_IDS.size);
+  assert.deepEqual(new Set(ids(journey)), ITEM_IDS);
+  assert.deepEqual(ids(journey).slice(0, 2), ["bag-01", "bag-02"]);
+  assert.deepEqual(
+    journey.slice(0, 4).map((g) => g.id),
+    ["bag", "men", "wom", "foot"],
+  );
+  assert.ok(
+    stages
+      .slice(0, 2)
+      .flatMap((s) => s.groups)
+      .every((g) => g.items.every(shoppingItem)),
+  );
+  const final = stages.at(-1);
+  assert.ok(final.verification);
+  assert.deepEqual(
+    final.groups.map((g) => g.id),
+    ["hc", "hb", "ret"],
+  );
+  assert.deepEqual(
+    new Set(ids(final.groups)),
+    new Set(VERIFY_ITEMS.map((i) => i.id)),
+  );
+  assert.equal(final.groups[0].items.at(-1).id, "hc-01");
 });

@@ -354,8 +354,8 @@ export const CATEGORIES: Category[] = [
     ],
     {
       note: [
-        'Yeh sirf tayyari ki list hai, medical mashwara nahi. Apni bimari ya dawa ka naam yahan likhne ki zaroorat nahi. Jo cheez aap par laagu nahi, usay "Mujhe zaroorat nahi" kar dein.',
-        'یہ صرف تیاری کی فہرست ہے، طبی مشورہ نہیں۔ اپنی بیماری یا دوا کا نام یہاں لکھنے کی ضرورت نہیں۔ جو چیز آپ پر لاگو نہیں، اسے "مجھے ضرورت نہیں" کر دیں۔',
+        'Yeh sirf tayyari ki list hai, medical mashwara nahi. Apni bimari ya dawa ka naam yahan likhne ki zaroorat nahi. Jo cheez aap par laagu nahi, usay "N/A" kar dein.',
+        'یہ صرف تیاری کی فہرست ہے، طبی مشورہ نہیں۔ اپنی بیماری یا دوا کا نام یہاں لکھنے کی ضرورت نہیں۔ جو چیز آپ پر لاگو نہیں، اسے "N/A" کر دیں۔',
       ],
     },
   ),

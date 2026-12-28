@@ -4,7 +4,7 @@ const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter(
     (f) =>
       f.isFile() &&
-      /\.(js|css|html|png|svg|woff2|webmanifest)$/.test(f.name) &&
+      /\.(js|css|html|png|webp|svg|woff2|webmanifest)$/.test(f.name) &&
       f.name !== "sw.js",
   )
   .map((f) =>

@@ -27,47 +27,54 @@ import {
   FileText,
   Settings2,
   ArrowUpRight,
-  ClipboardCheck,
+  CircleCheck,
+  CircleDashed,
+  MinusCircle,
+  ListChecks,
 } from "lucide-react";
-import { CATEGORIES, PACK_ITEMS, VERIFY_ITEMS, ALL_ITEMS } from "./catalog.ts";
+import { stages } from "./journey";
+import { PACK_ITEMS, VERIFY_ITEMS, ALL_ITEMS } from "./catalog.ts";
 import { stats, percent } from "./common";
 import { Guidance, Topic } from "./Guide";
 import { Stickers, print } from "./extras";
 
 import "./style.css";
 
-const icons = [
-  FileText,
-  Luggage,
-  Shirt,
-  Flower,
-  BookOpen,
-  Droplets,
-  Smartphone,
-  BriefcaseMedical,
-  Sun,
-  Wallet,
-  Users,
-  Backpack,
-  ShoppingBag,
-  Plane,
-];
+const icons = {
+  docs: FileText,
+  bags: Luggage,
+  men: Shirt,
+  women: Flower,
+  ibadat: BookOpen,
+  care: Droplets,
+  phone: Smartphone,
+  medical: BriefcaseMedical,
+  daily: Sun,
+  money: Wallet,
+  family: Users,
+  handcarry: Backpack,
+  haram: ShoppingBag,
+  return: Plane,
+};
 function Welcome({ t, model }) {
   const [name, set] = useState("");
   return (
     <main className="welcome">
       <div className="intro">
-        <div className="bismillah" lang="ar">
-          بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+        <img src="./makkah.webp" alt="" fetchPriority="high" />
+        <div className="introText">
+          <div className="bismillah" lang="ar">
+            بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+          </div>
+          <h1>
+            {t(
+              <>
+                Umrah Ki <em>Tayyari</em>
+              </>,
+              "عمرہ کی تیاری",
+            )}
+          </h1>
         </div>
-        <h1>{t("Umrah Ki Tayyari", "عمرہ کی تیاری")}</h1>
-        <p>
-          {t(
-            "Allah aap ka safar aasaan kare aur aap ka Umrah qubool farmaye. Ameen.",
-            "اللہ آپ کا سفر آسان کرے اور آپ کا عمرہ قبول فرمائے۔ آمین۔",
-          )}
-        </p>
-        <img src="./haram.svg" alt="" />
       </div>
       <form
         onSubmit={(e) => {
@@ -76,14 +83,13 @@ function Welcome({ t, model }) {
         }}
       >
         <div className="kicker">
-          <ClipboardCheck />
-          {t("Safar ki checklist", "سفر کی فہرست")}
+          <span /> <Plane size={19} /> <span />
         </div>
         <h2>{t("Bismillah karein", "بسم اللہ کریں")}</h2>
         <p>
           {t(
-            "Apna naam likhein aur jo cheezein tayyar hain un par tik lagayein.",
-            "اپنا نام لکھیں اور جو چیزیں تیار ہیں ان پر نشان لگائیں۔",
+            "Allah aap ka safar aasaan kare aur aap ka Umrah qubool farmaye. Ameen.",
+            "اللہ آپ کا سفر آسان کرے اور آپ کا عمرہ قبول فرمائے۔ آمین۔",
           )}
         </p>
         <label htmlFor="name">{t("Apna Naam Likhein", "اپنا نام لکھیں")}</label>
@@ -105,8 +111,8 @@ function Welcome({ t, model }) {
         <small>
           <ShieldCheck />
           {t(
-            "Nishaan aur waqt isi browser mein save honge",
-            "نشان اور وقت اسی براؤزر میں محفوظ ہوں گے",
+            "Tayyari isi browser mein save rahegi",
+            "تیاری اسی براؤزر میں محفوظ رہے گی",
           )}
         </small>
       </form>
@@ -130,13 +136,15 @@ function Category({
   const visible = (i) =>
     (!shopping || (shoppingItem(i) && !statuses[i.id])) &&
     (!remaining || !statuses[i.id]) &&
-    [...Object.values(i.label), ...Object.values(c.title)].some((x) =>
-      x.toLowerCase().includes(query),
+    [...Object.values(i.label), ...Object.values(c.title), ...c.keywords].some(
+      (x) => x.toLowerCase().includes(query),
     );
   const expanded =
     query || shopping || remaining ? open !== false : open === true;
   return (
     <section
+      data-group={c.id}
+      data-icon={c.icon}
       className={"panel category " + (c.items.some(visible) ? "" : "filtered")}
     >
       <button className="head" onClick={toggle} aria-expanded={expanded}>
@@ -147,14 +155,13 @@ function Category({
           {c.title[l]}
           <progress max="100" value={s.pct ?? 0} />
         </span>
-        <span className="count">
+        <span className="count" dir="ltr">
           {s.total ? s.ready + "/" + s.total : "N/A"}
         </span>
         <ChevronDown className={expanded ? "rotate" : ""} />
       </button>
       <div className={expanded ? "items" : "items closed"}>
-        <Topic category={c.id} t={t} />
-        {c.note && <p className="note">{c.note[l]}</p>}
+        {c.id !== "bag" && <Topic category={c.id} t={t} />}
         {!shopping && c.wholeSectionNa && (
           <button
             className="quiet"
@@ -175,7 +182,7 @@ function Category({
             }}
           >
             {s.total
-              ? t("Poora hissa laagu nahi", "پورا حصہ لاگو نہیں")
+              ? t("Sab N/A", "سب N/A")
               : t("Hissa wapas laayein", "حصہ واپس لائیں")}
           </button>
         )}
@@ -184,6 +191,7 @@ function Category({
           return (
             <div
               key={i.id}
+              data-item={i.id}
               className={"row " + (v || "") + (visible(i) ? "" : " filtered")}
             >
               <label>
@@ -198,21 +206,23 @@ function Category({
               </label>
               <button
                 className="naBtn"
+                dir="ltr"
+                title={t("Is cheez ki zaroorat nahi", "اس چیز کی ضرورت نہیں")}
                 aria-pressed={v === "na"}
                 aria-label={
                   i.label[l] +
                   " — " +
-                  t("Mujhe zaroorat nahi", "مجھے ضرورت نہیں")
+                  t("N/A, zaroorat nahi", "N/A، ضرورت نہیں")
                 }
                 onClick={() => change({ [i.id]: v === "na" ? null : "na" })}
               >
-                {v === "na"
-                  ? "N/A ✓"
-                  : t("Mujhe zaroorat nahi", "مجھے ضرورت نہیں")}
+                <span>N/A</span>
               </button>
             </div>
           );
         })}
+        {c.id === "bag" && <Topic category={c.id} t={t} />}
+        {c.note && <p className="note">{c.note[l]}</p>}
       </div>
     </section>
   );
@@ -229,156 +239,182 @@ function Checklist({ t, l, model, message }) {
     v = stats(VERIFY_ITEMS, statuses);
   const [query, set] = useState(""),
     [view, selectView] = useState("all"),
-    [opens, expand] = useState({ doc: true });
+    [opens, expand] = useState({ bag: true });
   const shopping = view === "shopping",
     remaining = view === "remaining";
   function choose(next) {
     selectView(next);
     set("");
-    expand(next === "all" ? { doc: true } : {});
+    expand(next === "all" ? { bag: true } : {});
   }
   return (
     <main className="wrap">
-      <h1>
-        {name ? (
-          <>
-            {t("Assalam-o-Alaikum", "السلام علیکم")}، <bdi>{name}</bdi>
-          </>
-        ) : (
-          t("Aap ki checklist", "آپ کی فہرست")
-        )}
-      </h1>
-      <div className="sticky">
-        <div className="flex">
-          <strong>{t("Aap ki tayyari", "آپ کی تیاری")}</strong>
-          <b aria-live="polite">{percent(s)}</b>
+      <div className="overview">
+        <section className="postcard">
+          <img src="./makkah.webp" alt="" />
+          <div className="postText">
+            <h1>
+              {name ? (
+                <>
+                  {t("Assalam-o-Alaikum,", "السلام علیکم،")} <bdi>{name}</bdi>
+                </>
+              ) : (
+                t("Aap ki tayyari", "آپ کی تیاری")
+              )}
+            </h1>
+            <div className="score">
+              <strong aria-live="polite" dir="ltr">
+                {percent(s)}
+              </strong>
+              <span>{t("mukammal", "مکمل")}</span>
+            </div>
+          </div>
+        </section>
+        <div className="sticky">
+          <progress
+            value={s.pct ?? 0}
+            max="100"
+            aria-label={t("Tayyari", "تیاری")}
+          />
+          <div className="totals">
+            <span>
+              <CircleCheck />
+              <b>{s.ready}</b> {t("Tayyar", "تیار")}
+            </span>
+            <span>
+              <CircleDashed />
+              <b>{s.left}</b> {t("Baqi", "باقی")}
+            </span>
+            <span>
+              <MinusCircle />
+              <b>{s.na}</b> N/A
+            </span>
+          </div>
         </div>
-        <progress
-          value={s.pct ?? 0}
-          max="100"
-          aria-label={t("Tayyari", "تیاری")}
-        />
-        <div className="flex totals">
-          <span>
-            {s.ready} {t("tayyar", "تیار")}
-          </span>
-          <span>
-            {s.left} {t("baqi", "باقی")}
-          </span>
-          <span>{s.na} N/A</span>
-        </div>
-        <div role="status">
+        <div className="saveState" role="status">
           {state === "saved" && model.list.updatedAt ? (
             <Updated time={model.list.updatedAt} t={t} l={l} />
           ) : (
             message
           )}
         </div>
-      </div>
-      {s.pct === 100 && (
-        <p className="panel note">
-          {t(
-            "Mubarak ho! Aap ki tayyari mukammal hai. Allah aap ka Umrah qubool farmaye.",
-            "مبارک ہو! آپ کی تیاری مکمل ہے۔ اللہ آپ کا عمرہ قبول فرمائے۔",
-          )}
-        </p>
-      )}
-      <Guidance t={t} />
-      <div className="tools">
-        <div className="input">
-          <Search />
-          <input
-            type="search"
-            aria-label={t("Talaash", "تلاش")}
-            placeholder={t("Koi cheez dhoondein…", "کوئی چیز تلاش کریں…")}
-            value={query}
-            onChange={(e) => {
-              set(e.target.value);
-              expand(
-                e.target.value || shopping || remaining ? {} : { doc: true },
-              );
-            }}
-          />
-        </div>
-        <div
-          className="views"
-          role="group"
-          aria-label={t("Checklist dekhein", "فہرست دیکھیں")}
-        >
-          <button aria-pressed={view === "all"} onClick={() => choose("all")}>
-            {t("Sab", "سب")}
-          </button>
-          <button aria-pressed={remaining} onClick={() => choose("remaining")}>
-            {t("Sirf baqi", "صرف باقی")}
-          </button>
-          <button
-            className="shop"
-            aria-pressed={shopping}
-            onClick={() => choose("shopping")}
-          >
-            <ShoppingBag size={17} />
-            {t("Shopping", "خریداری")}
-          </button>
-        </div>
-      </div>
-      {shopping && (
-        <p className="shoppingHint">
-          <b>
-            {
-              PACK_ITEMS.filter((i) => shoppingItem(i) && !statuses[i.id])
-                .length
-            }{" "}
-            {t("baqi", "باقی")} ·{" "}
-          </b>
-          {t(
-            "Sirf khareedari ki baqi cheezein. Tik lagane par cheez poori checklist mein bhi tayyar ho jayegi.",
-            "صرف خریداری کی باقی چیزیں۔ نشان لگانے پر چیز پوری فہرست میں بھی تیار ہو جائے گی۔",
-          )}
-        </p>
-      )}
-      <div className={"groups" + (shopping ? " shopping" : "")}>
-        {CATEGORIES.map((c, i) => (
-          <React.Fragment key={c.id}>
-            {i === 11 && (
-              <div className="verification">
-                <h2>
-                  {t("Aakhri jaanch", "آخری جانچ")} · {percent(v)}
-                </h2>
-                <p>
-                  {t(
-                    "Yeh dobara jaanch ke kaam hain. In ka hisaab tayyari se alag hai.",
-                    "یہ دوبارہ جانچ کے کام ہیں۔ ان کا حساب تیاری سے الگ ہے۔",
-                  )}
-                </p>
-              </div>
+        {s.pct === 100 && (
+          <p className="panel note">
+            {t(
+              "Mubarak ho! Aap ki tayyari mukammal hai. Allah aap ka Umrah qubool farmaye.",
+              "مبارک ہو! آپ کی تیاری مکمل ہے۔ اللہ آپ کا عمرہ قبول فرمائے۔",
             )}
-            <Category
-              {...{
-                c,
-                Icon: icons[i],
-                t,
-                l,
-                statuses,
-                change,
-                remaining,
-                shopping,
-                query: query.trim().toLowerCase(),
-                open: opens[c.id],
-                toggle: () =>
-                  expand({
-                    ...opens,
-                    [c.id]:
-                      query || shopping || remaining
-                        ? opens[c.id] === false
-                        : !opens[c.id],
-                  }),
+          </p>
+        )}
+        <Guidance t={t} />
+      </div>
+      <div className="packing">
+        <div className="tools">
+          <div className="input">
+            <Search />
+            <input
+              type="search"
+              aria-label={t("Talaash", "تلاش")}
+              placeholder={t("Koi cheez dhoondein…", "کوئی چیز تلاش کریں…")}
+              value={query}
+              onChange={(e) => {
+                set(e.target.value);
+                expand(
+                  e.target.value || shopping || remaining ? {} : { bag: true },
+                );
               }}
             />
-          </React.Fragment>
-        ))}
-        <p className="empty">
-          {t("Koi cheez nahi mili.", "کوئی چیز نہیں ملی۔")}
-        </p>
+          </div>
+          <div
+            className="views"
+            role="group"
+            aria-label={t("Checklist dekhein", "فہرست دیکھیں")}
+          >
+            <button aria-pressed={view === "all"} onClick={() => choose("all")}>
+              <ListChecks size={18} />
+              {t("Sab", "سب")}
+            </button>
+            <button
+              aria-pressed={remaining}
+              onClick={() => choose("remaining")}
+            >
+              <CircleDashed size={17} />
+              {t("Sirf baqi", "صرف باقی")}
+            </button>
+            <button
+              className="shop"
+              aria-pressed={shopping}
+              onClick={() => choose("shopping")}
+            >
+              <ShoppingBag size={17} />
+              {t("Shopping", "خریداری")}
+            </button>
+          </div>
+        </div>
+        {shopping && (
+          <p className="shoppingHint">
+            <b>
+              {
+                PACK_ITEMS.filter((i) => shoppingItem(i) && !statuses[i.id])
+                  .length
+              }{" "}
+              {t("baqi", "باقی")} ·{" "}
+            </b>
+            {t(
+              "Sirf khareedari ki baqi cheezein. Tik lagane par cheez poori checklist mein bhi tayyar ho jayegi.",
+              "صرف خریداری کی باقی چیزیں۔ نشان لگانے پر چیز پوری فہرست میں بھی تیار ہو جائے گی۔",
+            )}
+          </p>
+        )}
+        <div className={"groups" + (shopping ? " shopping" : "")}>
+          {stages.map((stage, index) => (
+            <div key={stage.title[0]} className="stage">
+              <div className="stageHeading">
+                {!shopping && (
+                  <span dir="ltr">{String(index + 1).padStart(2, "0")}</span>
+                )}
+                <h2>{t(...stage.title)}</h2>
+                {stage.verification && <b>{percent(v)}</b>}
+              </div>
+              {stage.verification && (
+                <p className="explain">
+                  {t(
+                    "In checks ka hisaab tayyari se alag hai.",
+                    "ان مراحل کا حساب تیاری سے الگ ہے۔",
+                  )}
+                </p>
+              )}
+              {stage.groups.map((c) => (
+                <Category
+                  key={c.id}
+                  {...{
+                    c,
+                    Icon: icons[c.icon],
+                    t,
+                    l,
+                    statuses,
+                    change,
+                    remaining,
+                    shopping,
+                    query: query.trim().toLowerCase(),
+                    open: opens[c.id],
+                    toggle: () =>
+                      expand({
+                        ...opens,
+                        [c.id]:
+                          query || shopping || remaining
+                            ? opens[c.id] === false
+                            : !opens[c.id],
+                      }),
+                  }}
+                />
+              ))}
+            </div>
+          ))}
+          <p className="empty">
+            {t("Koi cheez nahi mili.", "کوئی چیز نہیں ملی۔")}
+          </p>
+        </div>
       </div>
       <div className="actions">
         <button className="printAction" onClick={() => print("list")}>

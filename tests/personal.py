@@ -27,7 +27,7 @@ with sync_playwright() as p:
     page.locator('.extra input').nth(1).fill('Not saved')
     assert sorted(page.evaluate('Object.keys(localStorage)')) == ['umrah.ticks.v2', 'umrah.updated.v1']
     assert page.evaluate("JSON.parse(localStorage.getItem('umrah.ticks.v2'))") == {
-        'doc-01': 'done', 'doc-02': 'na'}
+        'bag-01': 'done', 'bag-02': 'na'}
     page.reload()
     expect(page.locator('.wrap h1')).not_to_contain_text('Private')
     expect(page.locator('.row input').first).to_be_checked()
@@ -45,6 +45,7 @@ with sync_playwright() as p:
     page.click('.guide > summary')
     page.fill('input[type=search]', 'power bank')
     expect(page.locator('.row:visible')).to_have_count(2)
+    expect(page.locator('.stage:visible')).to_have_count(2)
     expect(page.locator('.items .topic:visible')).to_have_count(2)
     page.once('dialog', lambda d: d.accept())
     page.click('.settings summary')
@@ -54,7 +55,9 @@ with sync_playwright() as p:
     page.evaluate("""localStorage.setItem('umrah.personal.v1',
         JSON.stringify({name:'Private',statuses:{'doc-01':'done'}}))""")
     page.reload()
-    expect(page.locator('.row input').first).to_be_checked()
+    expect(page.locator('[data-item="bag-01"] input')).not_to_be_checked()
+    page.click('[data-group="doc"] .head')
+    expect(page.locator('[data-item="doc-01"] input')).to_be_checked()
     assert 'Private' not in page.evaluate('JSON.stringify(localStorage)')
     assert all(u == 'https://checklist.test/' or u.startswith('data:') for u in requests)
     assert not failures, failures

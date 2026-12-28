@@ -2,6 +2,10 @@
 
 A mobile-first React checklist in Roman Urdu and Urdu. Preparation progress covers 157 items. Another 31 tasks check hand luggage, the Haram bag and the return trip separately. Items marked N/A are excluded. A completely inapplicable section shows N/A.
 
+The checklist starts with luggage, ihram, clothing and walking shoes. It continues with smaller purchases, bookings and documents, preflight packing, then airport, Haram and return checks. Check passport and vaccination requirements early. Tap N/A for anything you do not need. Tap again to undo.
+
+The order in `src/journey.js` uses existing item IDs. Keep the original positions in `src/catalog.ts` stable so that saved selections continue to match.
+
 ![Desktop welcome screen](docs/welcome.png)
 
 ## Privacy and storage

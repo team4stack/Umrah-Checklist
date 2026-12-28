@@ -26,6 +26,9 @@ with sync_playwright() as p:
     page.fill('#name','Private')
     page.click('.primary')
     first=page.locator('.row input').first
+    expect(page.locator('.stage:visible')).to_have_count(5)
+    expect(page.locator('.row:visible').first).to_have_attribute('data-item','bag-01')
+    expect(page.locator('.naBtn').first).to_have_text('N/A')
     first.check()
     page.locator('.naBtn').nth(1).click()
     timestamp=page.locator('time').get_attribute('datetime')
@@ -47,7 +50,7 @@ with sync_playwright() as p:
     check_footer(page)
     page.locator('.views button').nth(1).click()
     expect(page.locator('.row:visible')).to_have_count(185)
-    assert json.loads(page.evaluate("localStorage.getItem('umrah.ticks.v2')"))=={'doc-01':'done','doc-02':'na','ele-06':'done'}
+    assert json.loads(page.evaluate("localStorage.getItem('umrah.ticks.v2')"))=={'bag-01':'done','bag-02':'na','ele-06':'done'}
     page.click('header button')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     check_footer(page)

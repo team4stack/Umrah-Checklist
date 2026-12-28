@@ -89,7 +89,7 @@ const topics = [
     refs: ["Saudi MOH", "Nusuk"],
   },
   {
-    categories: ["med"],
+    categories: ["med", "health"],
     Icon: BriefcaseMedical,
     title: ["Dawa aur Saudi permit", "دوائیں اور سعودی اجازت نامہ"],
     rules: [
@@ -109,7 +109,7 @@ const topics = [
     refs: ["SFDA", "SFDA • CDS"],
   },
   {
-    categories: ["fam"],
+    categories: ["fam", "support"],
     Icon: Accessibility,
     title: ["Battery wali wheelchair", "بیٹری والی وہیل چیئر"],
     rules: [
@@ -121,7 +121,7 @@ const topics = [
     refs: ["IATA • Baggage", "Qatar Airways"],
   },
   {
-    categories: ["ret", "bag"],
+    categories: ["ret", "bag", "bookings"],
     Icon: Plane,
     title: ["Zamzam aur luggage", "زمزم اور سامان"],
     rules: [
@@ -181,8 +181,8 @@ export function Guidance({ t }) {
           {t("Zaroori Hidayaat", "ضروری ہدایات")}
           <small>
             {t(
-              "Power bank, dawa, liquids aur Zamzam",
-              "پاور بینک، دوا، مائعات اور زمزم",
+              "Passport aur vaccines pehle check karein",
+              "پاسپورٹ اور ویکسین پہلے چیک کریں",
             )}
           </small>
         </span>
