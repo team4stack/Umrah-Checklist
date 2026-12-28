@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.vercel/
+.wrangler/
+.dev.vars*
+.wrangler-logs/
+personal/
+Umrah-Ki-Tayyari.html
