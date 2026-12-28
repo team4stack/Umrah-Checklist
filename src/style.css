@@ -291,8 +291,7 @@ form small {
   margin-bottom: 18px;
 }
 .panel,
-.sticky,
-.metrics {
+.sticky {
   border-radius: 18px;
   box-shadow: 0 3px 9px #0b342609;
   border: 1px solid var(--line);
@@ -300,8 +299,7 @@ form small {
   margin-bottom: 12px;
   overflow: hidden;
 }
-.sticky,
-.metrics {
+.sticky {
   padding: 16px 24px;
   color: white;
   background: var(--green);
@@ -457,8 +455,7 @@ summary:after {
 details[open] > summary:after {
   content: "−";
 }
-.extra,
-.admin details {
+.extra {
   padding: 10px 18px;
 }
 .number {
@@ -488,36 +485,6 @@ details[open] > summary:after {
   display: block;
   text-align: center;
   border-bottom: 1px solid;
-}
-.login {
-  padding: 30px;
-  width: min(93%, 450px);
-  margin: 10vh auto;
-}
-.login h1,
-.login input {
-  margin: 15px 0;
-}
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  text-align: center;
-}
-.metrics strong {
-  display: block;
-  color: var(--gold);
-  font-size: 1.5rem;
-}
-.admin select {
-  width: auto;
-}
-.admin details details {
-  margin: 6px 0;
-  border-top: 1px solid var(--line);
-}
-.admin details p {
-  margin: 0.3em;
 }
 @media screen {
   .closed,
@@ -596,9 +563,7 @@ details[open] > summary:after {
   .icon {
     padding: 7px;
   }
-  .metrics {
-    grid-template-columns: repeat(2, 1fr);
-  }
+
   [dir="rtl"] header {
     font-size: 1rem;
   }
@@ -685,4 +650,50 @@ details[open] > summary:after {
 
 .welcome .primary {
   margin-top: 22px;
+}
+.guide {
+  padding: 12px 18px;
+  background: #fffbef;
+  border-color: #dec696;
+}
+.guide > summary > svg,
+.topic summary svg {
+  color: #916320;
+}
+.guide small {
+  font-weight: 600;
+  display: block;
+}
+.topic {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+  line-height: 1.6;
+}
+.items .topic {
+  padding: 6px 16px;
+  background: #fffaf0;
+}
+.topic li {
+  margin-block: 10px;
+}
+.topic ul {
+  padding-inline-start: 22px;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.sources a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-underline-offset: 3px;
+}
+@media print {
+  .guide,
+  .topic {
+    display: none !important;
+  }
 }

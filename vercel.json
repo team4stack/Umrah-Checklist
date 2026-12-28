@@ -1,6 +1,6 @@
 {
-  "buildCommand": "npm run build:personal",
-  "outputDirectory": "personal",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",

@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   UserRound,
   Printer,
-  Link2,
   ChevronDown,
   Search,
   BookOpen,
@@ -24,18 +23,16 @@ import {
   Droplets,
   ShoppingBag,
   FileText,
-  CloudCheck,
+  CheckCheck,
   ClipboardCheck,
 } from "lucide-react";
 import { CATEGORIES, PACK_ITEMS, VERIFY_ITEMS, ALL_ITEMS } from "./catalog.ts";
 import { stats, percent } from "./common";
-import { useList } from "./useList";
-import { Guidance, Stickers, print } from "./extras";
-import Admin from "./Admin";
+import { Guidance, Topic } from "./Guide";
+import { Stickers, print } from "./extras";
+
 import "./style.css";
 
-const personal = import.meta.env.MODE === "personal";
-const useChecklist = personal ? usePersonal : useList;
 const icons = [
   FileText,
   Luggage,
@@ -52,24 +49,8 @@ const icons = [
   ShoppingBag,
   Plane,
 ];
-const draftKey = personal ? "umrah.personal.draft" : "umrah.group.draft";
-function readDraft() {
-  try {
-    return localStorage.getItem(draftKey)?.slice(0, 60) || "";
-  } catch {
-    return "";
-  }
-}
-function cacheDraft(value) {
-  try {
-    if (value) localStorage.setItem(draftKey, value);
-    else localStorage.removeItem(draftKey);
-  } catch {
-    /* Private browsing may disable storage. */
-  }
-}
-function Welcome({ t, start, state, message, resume }) {
-  const [name, set] = useState(readDraft);
+function Welcome({ t, start }) {
+  const [name, set] = useState("");
   return (
     <main className="welcome">
       <div className="intro">
@@ -102,11 +83,6 @@ function Welcome({ t, start, state, message, resume }) {
             "اپنا نام لکھیں اور جو چیزیں تیار ہیں ان پر نشان لگائیں۔",
           )}
         </p>
-        {resume && (
-          <button type="button" onClick={resume}>
-            {t("Private link dobara kholein", "نجی لنک دوبارہ کھولیں")}
-          </button>
-        )}
         <label htmlFor="name">{t("Apna Naam Likhein", "اپنا نام لکھیں")}</label>
         <div className="input">
           <UserRound />
@@ -114,32 +90,20 @@ function Welcome({ t, start, state, message, resume }) {
             id="name"
             value={name}
             required
-            autoComplete="given-name"
+            autoComplete="off"
             maxLength="60"
-            onChange={(e) => {
-              set(e.target.value);
-              cacheDraft(e.target.value);
-            }}
+            onChange={(e) => set(e.target.value)}
             placeholder={t("Aap ka naam", "آپ کا نام")}
           />
         </div>
-        {["error", "limit", "invalid"].includes(state) && (
-          <p role="alert">{message}</p>
-        )}
-        <button
-          className="primary"
-          disabled={state === "loading" || !name.trim()}
-        >
-          {state === "loading"
-            ? message
-            : t("Checklist Shuru Karein", "فہرست شروع کریں")}{" "}
-          <ArrowRight />
+        <button className="primary" disabled={!name.trim()}>
+          {t("Checklist Shuru Karein", "فہرست شروع کریں")} <ArrowRight />
         </button>
         <small>
           <ShieldCheck />
           {t(
-            "Email ya password ki zaroorat nahi",
-            "ای میل یا پاس ورڈ کی ضرورت نہیں",
+            "Sirf checklist ke nishaan save honge",
+            "صرف فہرست کے نشان محفوظ ہوں گے",
           )}
         </small>
       </form>
@@ -183,6 +147,7 @@ function Category({
         <ChevronDown className={expanded ? "rotate" : ""} />
       </button>
       <div className={expanded ? "items" : "items closed"}>
+        <Topic category={c.id} t={t} />
         {c.note && <p className="note">{c.note[l]}</p>}
         {c.wholeSectionNa && (
           <button
@@ -248,23 +213,27 @@ function Category({
 }
 function Checklist({ t, l, model, message }) {
   const {
-    list: { name, statuses, token },
+    list: { name, statuses },
     state,
     change,
-    retry,
+
     remove,
   } = model;
   const s = stats(PACK_ITEMS, statuses),
     v = stats(VERIFY_ITEMS, statuses);
   const [query, set] = useState(""),
     [remaining, filter] = useState(false),
-    [opens, expand] = useState({ doc: true }),
-    [copied, copy] = useState(false);
-  const url = location.origin + "/#resume=" + token;
+    [opens, expand] = useState({ doc: true });
   return (
     <main className="wrap">
       <h1>
-        {t("Assalam-o-Alaikum", "السلام علیکم")}، <bdi>{name}</bdi>
+        {name ? (
+          <>
+            {t("Assalam-o-Alaikum", "السلام علیکم")}، <bdi>{name}</bdi>
+          </>
+        ) : (
+          t("Aap ki checklist", "آپ کی فہرست")
+        )}
       </h1>
       <div className="sticky">
         <div className="flex">
@@ -286,11 +255,8 @@ function Checklist({ t, l, model, message }) {
           <span>{s.na} N/A</span>
         </div>
         <div role="status">
-          {state === "saved" && <CloudCheck size={18} />}
+          {state === "saved" && <CheckCheck size={18} />}
           {message}
-          {["error", "offline"].includes(state) && (
-            <button onClick={retry}>{t("Dobara", "دوبارہ")}</button>
-          )}
         </div>
       </div>
       {s.pct === 100 && (
@@ -301,6 +267,7 @@ function Checklist({ t, l, model, message }) {
           )}
         </p>
       )}
+      <Guidance t={t} />
       <div className="tools">
         <div className="input">
           <Search />
@@ -372,47 +339,6 @@ function Checklist({ t, l, model, message }) {
             "فہرست پرنٹ یا پی ڈی ایف محفوظ کریں",
           )}
         </button>
-        {!personal && (
-          <details className="panel extra">
-            <summary>
-              <Link2 />
-              {t("Doosre phone par kholein", "دوسرے فون پر کھولیں")}
-            </summary>
-            <p>
-              {t(
-                "Yeh link private hai. Kisi ko na dein. Is se aap ki checklist badli ya delete ki ja sakti hai.",
-                "یہ نجی لنک کسی کو نہ دیں۔ اس سے فہرست بدلی یا حذف کی جا سکتی ہے۔",
-              )}
-            </p>
-            <input
-              dir="ltr"
-              aria-label="Private link"
-              readOnly
-              onFocus={(e) => e.target.select()}
-              value={url}
-            />
-            <button
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(url);
-                  copy(true);
-                } catch {
-                  alert(
-                    t(
-                      "Link select karke copy karein",
-                      "لنک منتخب کر کے کاپی کریں",
-                    ),
-                  );
-                }
-              }}
-            >
-              {copied
-                ? t("Copy ho gaya", "کاپی ہو گیا")
-                : t("Link copy karein", "لنک کاپی کریں")}
-            </button>
-          </details>
-        )}
-        <Guidance t={t} />
       </div>
       <Stickers t={t} name={name} />
       <div className="actions flex">
@@ -430,8 +356,8 @@ function Checklist({ t, l, model, message }) {
             if (
               confirm(
                 t(
-                  "Naam aur checklist hamesha ke liye mita dein?",
-                  "نام اور فہرست ہمیشہ کے لیے مٹا دیں؟",
+                  "Is browser se checklist mita dein?",
+                  "اس براؤزر سے فہرست حذف کریں؟",
                 ),
               )
             )
@@ -445,41 +371,17 @@ function Checklist({ t, l, model, message }) {
   );
 }
 function App() {
-  const model = useChecklist();
-  React.useEffect(() => {
-    if (model.list) cacheDraft("");
-  }, [!!model.list]);
+  const model = usePersonal();
   const [l, set] = useState("ro"),
     t = (a, b) => (l === "ro" ? a : b);
   const message = {
-    loading: t("Khul rahi hai…", "کھل رہی ہے…"),
-    saving: t("Save ho raha hai…", "محفوظ ہو رہا ہے…"),
     deviceError: t(
       "Browser mein save nahi hua. PDF bana lein.",
       "براؤزر میں محفوظ نہیں ہوا۔ پی ڈی ایف بنا لیں۔",
     ),
-    saved: personal
-      ? t("Isi browser mein save ho gaya", "اسی براؤزر میں محفوظ ہو گیا")
-      : t("Save ho gaya", "محفوظ ہو گیا"),
-    error: t(
-      "Rabita nahi hua. Dobara koshish karein.",
-      "رابطہ نہیں ہوا۔ دوبارہ کوشش کریں۔",
-    ),
-    offline: t(
-      "Offline. Internet aane par save hoga.",
-      "انٹرنیٹ آنے پر محفوظ ہو گا۔",
-    ),
-    invalid: t(
-      "Link ghalat hai ya checklist mit chuki hai.",
-      "لنک غلط ہے یا فہرست حذف ہو چکی ہے۔",
-    ),
-    limit: t(
-      "Ek minute baad dobara koshish karein.",
-      "ایک منٹ بعد دوبارہ کوشش کریں۔",
-    ),
-    storage: t(
-      "Browser mein save nahi hua. Private link sambhalein.",
-      "براؤزر میں محفوظ نہیں ہوا۔ نجی لنک سنبھالیں۔",
+    saved: t(
+      "Nishaan isi browser mein save hain",
+      "نشان اسی براؤزر میں محفوظ ہیں",
     ),
     deleteError: t(
       "Delete nahi hua. Dobara koshish karein.",
@@ -510,6 +412,4 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(
-  !personal && /^\/admin\/?$/.test(location.pathname) ? <Admin /> : <App />,
-);
+createRoot(document.getElementById("root")).render(<App />);

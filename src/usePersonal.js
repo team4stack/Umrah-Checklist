@@ -1,35 +1,35 @@
 import { useState } from "react";
-const key = "umrah.personal.v1";
+import { progressKey, readProgress, ticks } from "./progress";
 function restore() {
   try {
-    return JSON.parse(localStorage.getItem(key));
+    const statuses = readProgress(localStorage);
+    return { list: statuses ? { statuses, name: "" } : null, state: "saved" };
   } catch {
-    return null;
+    return { list: null, state: "deviceError" };
   }
 }
 export function usePersonal() {
-  const [list, set] = useState(restore),
-    [state, status] = useState("saved");
+  const [{ list, state }, set] = useState(restore);
   function save(value) {
     try {
-      if (value) localStorage.setItem(key, JSON.stringify(value));
-      else localStorage.removeItem(key);
-      status("saved");
+      if (value)
+        localStorage.setItem(progressKey, JSON.stringify(value.statuses));
+      else localStorage.removeItem(progressKey);
+      set({ list: value, state: "saved" });
     } catch {
-      if (!value) {
-        status("deleteError");
-        return;
-      }
-      status("deviceError");
+      set(
+        value
+          ? { list: value, state: "deviceError" }
+          : { list, state: "deleteError" },
+      );
     }
-    set(value);
   }
   return {
     list,
     state,
     start: (name) => save({ name, statuses: {} }),
     change: (patch) =>
-      save({ ...list, statuses: { ...list.statuses, ...patch } }),
+      save({ ...list, statuses: ticks({ ...list.statuses, ...patch }) }),
     remove: () => save(null),
   };
 }

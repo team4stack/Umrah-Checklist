@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stats, percent, csvCell } from "../src/common.js";
+import { stats, percent } from "../src/common.js";
 import {
   ALL_ITEMS,
   PACK_ITEMS,
@@ -32,7 +32,33 @@ test("percentage excludes N/A and never reports a false completion", () => {
   assert.equal(percent(stats(items, s)), "N/A");
   assert.equal(stats(items, {}).left, 3);
 });
-test("CSV safely quotes formula prefixes and double quotes", () => {
-  assert.equal(csvCell(" =2+3"), '"\' =2+3"');
-  assert.equal(csvCell('A"B'), '"A""B"');
+import { ticks, progressKey, readProgress } from "../src/progress.js";
+test("migration drops names and draft input and retains only valid ticks", () => {
+  const m = new Map([
+    [
+      "umrah.personal.v1",
+      JSON.stringify({
+        name: "Private",
+        statuses: {
+          "doc-01": "done",
+          "ele-01": "na",
+          "men-01": null,
+          other: "done",
+          "med-01": "Private",
+        },
+      }),
+    ],
+    ["umrah.personal.draft", "Private"],
+  ]);
+  const browser = {
+    getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => m.set(k, v),
+    removeItem: (k) => m.delete(k),
+  };
+  const expected = { "doc-01": "done", "ele-01": "na" };
+  assert.deepEqual(readProgress(browser), expected);
+  assert.deepEqual([...m], [[progressKey, JSON.stringify(expected)]]);
+  assert.deepEqual(ticks({ ...expected, "ele-01": null }), {
+    "doc-01": "done",
+  });
 });

@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-const file = (path) => readFileSync("personal" + path);
+const file = (path) => readFileSync("dist" + path);
 const inline = (path, type) =>
   "data:" + type + ";base64," + file(path).toString("base64");
 let page = file("/index.html").toString();
