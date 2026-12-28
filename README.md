@@ -11,6 +11,8 @@ A mobile-first React checklist in Roman Urdu and Urdu. The preparation percentag
 | Personal · Vercel or static hosting | One checklist per browser profile and origin | No admin or private links |
 | Group · Cloudflare Worker with D1 | Private database and a device cache | Password-protected /admin and private resume links |
 
+The name field remembers unfinished input in local storage. Starting a checklist replaces that draft with the saved checklist. Both versions restore the name and progress in the same browser. Deleting the checklist clears its local copy. Group mode sends the name to the organizer when the user starts. Inform participants before distributing the group link.
+
 The two builds are independent. No Supabase account is needed. Personal progress does not migrate automatically to the group site.
 
 ### Personal checklist

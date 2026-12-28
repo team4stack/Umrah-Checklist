@@ -268,16 +268,7 @@ input[type="checkbox"] {
   accent-color: #076152;
   cursor: pointer;
 }
-.consent {
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-  font-size: 0.91em;
-  font-weight: 600;
-  color: #34524b;
-  cursor: pointer;
-  margin: 22px 0;
-}
+
 small,
 [role="status"] {
   font-size: 0.84em;
@@ -582,9 +573,7 @@ details[open] > summary:after {
     margin: 0 0 12px;
     font-size: 0.95em;
   }
-  .consent {
-    margin: 16px 0;
-  }
+
   .sticky {
     padding: 9px 16px;
   }
@@ -692,4 +681,8 @@ details[open] > summary:after {
   .tag {
     margin: 4mm 0;
   }
+}
+
+.welcome .primary {
+  margin-top: 22px;
 }

@@ -155,7 +155,6 @@ async function api(request, { DB: db, ADMIN_PASSWORD: password }) {
     return deny(429);
   if (op === "start") {
     if (
-      body.consent !== true ||
       typeof name !== "string" ||
       !name.trim() ||
       name.length > 60 ||
@@ -164,7 +163,7 @@ async function api(request, { DB: db, ADMIN_PASSWORD: password }) {
       return deny();
     await db
       .prepare(
-        "INSERT INTO checklists(id,digest,name,consent_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(digest) DO NOTHING",
+        "INSERT INTO checklists(id,digest,name,created_at,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(digest) DO NOTHING",
       )
       .bind(crypto.randomUUID(), digest, name.trim(), now, now)
       .run();

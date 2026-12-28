@@ -27,7 +27,12 @@ with sync_playwright() as p:
         if page==a:page.screenshot(path='/tmp/home.png',full_page=True)
         if page==other:page.screenshot(path='/tmp/desktop.png')
         page.fill('#name','Test same')
-        page.check('.consent input')
+        page.reload()
+        expect(page.locator('#name')).to_have_value('Test same')
+        expect(page.locator('form input[type=checkbox]')).to_have_count(0)
+        page.click('header button')
+        expect(page.locator('form input[type=checkbox]')).to_have_count(0)
+        page.click('header button')
         page.click('.primary')
         expect(page.locator('.sticky')).to_be_visible()
     def item(page,i=0):
@@ -43,6 +48,7 @@ with sync_playwright() as p:
     expect(admin.locator('.metrics strong').first).to_have_text(str(initial+2))
     expect(admin.locator('.admin>details').filter(has_text='155 baqi').first).to_be_visible()
     a.reload()
+    expect(a.locator('.wrap h1')).to_contain_text('Test same')
     expect(item(a)).to_be_checked()
     a.screenshot(path='/tmp/list.png')
     a.click('header button')
@@ -70,7 +76,7 @@ with sync_playwright() as p:
     assert call(dict(op='read',token='0'*64))==404
     assert call(dict(op='save',token='0'*64,patch={'doc-01':'done'}))==404
     assert call(dict(op='save',token='0'*64,patch={'doc-99':'done'}))==400
-    assert call(dict(op='start',token='0'*64,name='Rejected',consent=False))==400
+    assert call(dict(op='start',token='0'*64,name='   '))==400
     assert call(dict(op='remove',id='1',confirm=True))==401
     assert call(dict(op='login',password='wrong'))==401
     a.fill('input[type=search]','passport')
@@ -88,6 +94,6 @@ with sync_playwright() as p:
     for page in [a,other]:
         page.once('dialog',lambda dialog:dialog.accept())
         page.click('.danger')
-        expect(page.locator('#name')).to_be_visible()
+        expect(page.locator('#name')).to_have_value('')
     expect(admin.locator('.metrics strong').first).to_have_text(str(initial))
     print('passed')

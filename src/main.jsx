@@ -52,8 +52,24 @@ const icons = [
   ShoppingBag,
   Plane,
 ];
+const draftKey = personal ? "umrah.personal.draft" : "umrah.group.draft";
+function readDraft() {
+  try {
+    return localStorage.getItem(draftKey)?.slice(0, 60) || "";
+  } catch {
+    return "";
+  }
+}
+function cacheDraft(value) {
+  try {
+    if (value) localStorage.setItem(draftKey, value);
+    else localStorage.removeItem(draftKey);
+  } catch {
+    /* Private browsing may disable storage. */
+  }
+}
 function Welcome({ t, start, state, message, resume }) {
-  const [name, set] = useState("");
+  const [name, set] = useState(readDraft);
   return (
     <main className="welcome">
       <div className="intro">
@@ -100,25 +116,13 @@ function Welcome({ t, start, state, message, resume }) {
             required
             autoComplete="given-name"
             maxLength="60"
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => {
+              set(e.target.value);
+              cacheDraft(e.target.value);
+            }}
             placeholder={t("Aap ka naam", "آپ کا نام")}
           />
         </div>
-        <label className="consent">
-          <input type="checkbox" required />
-          <span>
-            {personal
-              ? t(
-                  "Naam aur progress sirf isi browser mein save honge. Browser ka data saaf karne se yeh mit jayenge.",
-                  "نام اور پیش رفت صرف اسی براؤزر میں محفوظ ہوں گے۔ براؤزر کا ڈیٹا صاف کرنے سے یہ مٹ جائیں گے۔",
-                )
-              : t(
-                  "Aap ka naam aur checklist ki progress sirf organizer dekh sakta hai.",
-                  "آپ کا نام اور فہرست کی پیش رفت صرف منتظم دیکھ سکتا ہے۔",
-                )}{" "}
-            <b>{t("Mujhe manzoor hai.", "مجھے منظور ہے۔")}</b>
-          </span>
-        </label>
         {["error", "limit", "invalid"].includes(state) && (
           <p role="alert">{message}</p>
         )}
@@ -442,6 +446,9 @@ function Checklist({ t, l, model, message }) {
 }
 function App() {
   const model = useChecklist();
+  React.useEffect(() => {
+    if (model.list) cacheDraft("");
+  }, [!!model.list]);
   const [l, set] = useState("ro"),
     t = (a, b) => (l === "ro" ? a : b);
   const message = {

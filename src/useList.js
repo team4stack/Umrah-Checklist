@@ -92,7 +92,6 @@ export function useList() {
       const record = await api(fresh ? "start" : "read", {
         name,
         token,
-        consent: fresh,
       });
       resuming.current = null;
       store("starting", null);
