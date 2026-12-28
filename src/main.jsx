@@ -1,3 +1,5 @@
+import { Install, Backup, Updated } from "./Device";
+import { shoppingItem } from "./progress";
 import { usePersonal } from "./usePersonal";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -49,7 +51,7 @@ const icons = [
   ShoppingBag,
   Plane,
 ];
-function Welcome({ t, start }) {
+function Welcome({ t, model }) {
   const [name, set] = useState("");
   return (
     <main className="welcome">
@@ -64,12 +66,12 @@ function Welcome({ t, start }) {
             "اللہ آپ کا سفر آسان کرے اور آپ کا عمرہ قبول فرمائے۔ آمین۔",
           )}
         </p>
-        <img src="/haram.svg" alt="" />
+        <img src="./haram.svg" alt="" />
       </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim()) start(name.trim());
+          if (name.trim()) model.start(name.trim());
         }}
       >
         <div className="kicker">
@@ -102,10 +104,11 @@ function Welcome({ t, start }) {
         <small>
           <ShieldCheck />
           {t(
-            "Sirf checklist ke nishaan save honge",
-            "صرف فہرست کے نشان محفوظ ہوں گے",
+            "Nishaan aur waqt isi browser mein save honge",
+            "نشان اور وقت اسی براؤزر میں محفوظ ہوں گے",
           )}
         </small>
+        <Backup t={t} model={model} />
       </form>
     </main>
   );
@@ -119,16 +122,18 @@ function Category({
   change,
   query,
   remaining,
+  shopping,
   open,
   toggle,
 }) {
   const s = stats(c.items, statuses);
   const visible = (i) =>
+    (!shopping || (shoppingItem(i) && !statuses[i.id])) &&
     (!remaining || !statuses[i.id]) &&
     [...Object.values(i.label), ...Object.values(c.title)].some((x) =>
       x.toLowerCase().includes(query),
     );
-  const expanded = query ? open !== false : open === true;
+  const expanded = query || shopping ? open !== false : open === true;
   return (
     <section
       className={"panel category " + (c.items.some(visible) ? "" : "filtered")}
@@ -149,7 +154,7 @@ function Category({
       <div className={expanded ? "items" : "items closed"}>
         <Topic category={c.id} t={t} />
         {c.note && <p className="note">{c.note[l]}</p>}
-        {c.wholeSectionNa && (
+        {!shopping && c.wholeSectionNa && (
           <button
             className="quiet"
             onClick={() => {
@@ -223,6 +228,7 @@ function Checklist({ t, l, model, message }) {
     v = stats(VERIFY_ITEMS, statuses);
   const [query, set] = useState(""),
     [remaining, filter] = useState(false),
+    [shopping, shop] = useState(false),
     [opens, expand] = useState({ doc: true });
   return (
     <main className="wrap">
@@ -235,6 +241,7 @@ function Checklist({ t, l, model, message }) {
           t("Aap ki checklist", "آپ کی فہرست")
         )}
       </h1>
+      <Updated time={model.list.updatedAt} t={t} l={l} />
       <div className="sticky">
         <div className="flex">
           <strong>{t("Aap ki tayyari", "آپ کی تیاری")}</strong>
@@ -267,6 +274,7 @@ function Checklist({ t, l, model, message }) {
           )}
         </p>
       )}
+      <Backup t={t} model={model} />
       <Guidance t={t} />
       <div className="tools">
         <div className="input">
@@ -278,20 +286,50 @@ function Checklist({ t, l, model, message }) {
             value={query}
             onChange={(e) => {
               set(e.target.value);
-              expand(e.target.value ? {} : { doc: true });
+              expand(e.target.value || shopping ? {} : { doc: true });
             }}
           />
         </div>
-        <label className="flex">
-          <input
-            type="checkbox"
-            checked={remaining}
-            onChange={() => filter(!remaining)}
-          />
-          {t("Sirf baqi cheezein", "صرف باقی چیزیں")}
-        </label>
+        <button
+          type="button"
+          className="shop"
+          aria-pressed={shopping}
+          onClick={() => {
+            shop(!shopping);
+            set("");
+            filter(false);
+            expand(shopping ? { doc: true } : {});
+          }}
+        >
+          <ShoppingBag size={19} />
+          {shopping
+            ? t("Poori checklist", "پوری فہرست")
+            : t("Shopping list", "خریداری کی فہرست")}
+          {!shopping &&
+            " · " +
+              PACK_ITEMS.filter((i) => shoppingItem(i) && !statuses[i.id])
+                .length}
+        </button>
+        {!shopping && (
+          <label className="flex">
+            <input
+              type="checkbox"
+              checked={remaining}
+              onChange={() => filter(!remaining)}
+            />
+            {t("Sirf baqi cheezein", "صرف باقی چیزیں")}
+          </label>
+        )}
       </div>
-      <div className="groups">
+      {shopping && (
+        <p className="shoppingHint">
+          {t(
+            "Sirf khareedari ki baqi cheezein. Tik lagane par cheez poori checklist mein bhi tayyar ho jayegi.",
+            "صرف خریداری کی باقی چیزیں۔ نشان لگانے پر چیز پوری فہرست میں بھی تیار ہو جائے گی۔",
+          )}
+        </p>
+      )}
+      <div className={"groups" + (shopping ? " shopping" : "")}>
         {CATEGORIES.map((c, i) => (
           <React.Fragment key={c.id}>
             {i === 11 && (
@@ -316,12 +354,14 @@ function Checklist({ t, l, model, message }) {
                 statuses,
                 change,
                 remaining,
+                shopping,
                 query: query.trim().toLowerCase(),
                 open: opens[c.id],
                 toggle: () =>
                   expand({
                     ...opens,
-                    [c.id]: query ? opens[c.id] === false : !opens[c.id],
+                    [c.id]:
+                      query || shopping ? opens[c.id] === false : !opens[c.id],
                   }),
               }}
             />
@@ -396,7 +436,7 @@ function App() {
     >
       <header>
         <div>
-          <img width="38" src="/mark.svg" alt="" />
+          <img width="38" src="./mark.svg" alt="" />
           {t("Umrah Ki Tayyari", "عمرہ کی تیاری")}
         </div>
         <button onClick={() => set(t("ur", "ro"))}>
@@ -404,10 +444,11 @@ function App() {
           {t("اردو", "Roman Urdu")}
         </button>
       </header>
+      <Install t={t} />
       {model.list ? (
         <Checklist {...{ l, t, message, model }} />
       ) : (
-        <Welcome {...{ t, message, ...model }} />
+        <Welcome t={t} model={model} />
       )}
     </div>
   );

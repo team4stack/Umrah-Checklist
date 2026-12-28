@@ -697,3 +697,101 @@ details[open] > summary:after {
     display: none !important;
   }
 }
+.device,
+.backup,
+.connection,
+.updated {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.device {
+  max-width: 1090px;
+  width: 94%;
+  margin: 0 auto 16px;
+  justify-content: space-between;
+  color: var(--green);
+  font-size: 0.88em;
+}
+.active .device {
+  max-width: 790px;
+}
+.device button,
+.backup button,
+.shop {
+  padding: 8px 12px;
+  min-height: 45px;
+  font-size: 0.93em;
+}
+.device button {
+  background: #e6f2ec;
+  border-color: #c5dfd5;
+}
+.installHelp {
+  flex-basis: 100%;
+  padding: 5px 16px;
+  background: white;
+  border-radius: 14px;
+}
+.updated {
+  margin: -10px 0 15px;
+  font-size: 0.85em;
+}
+.backup {
+  margin: 12px 0;
+  font-size: 0.95em;
+}
+.backup button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 8px;
+}
+.backup span {
+  flex-basis: 100%;
+  font-size: 0.95em;
+}
+.backup input[hidden] {
+  display: none;
+}
+.welcome .backup {
+  margin: 16px 0 0;
+}
+.welcome .backup button {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shop[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+@media screen {
+  .shopping .verification,
+  .shopping .topic,
+  .shopping .note {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .device,
+  .backup {
+    font-size: 0.84rem;
+  }
+  .device button {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .backup button {
+    gap: 4px;
+    padding: 6px;
+  }
+}
+@media print {
+  .device,
+  .backup,
+  .shoppingHint {
+    display: none !important;
+  }
+}

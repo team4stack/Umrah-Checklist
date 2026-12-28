@@ -25,7 +25,7 @@ with sync_playwright() as p:
     page.locator('.naBtn').nth(1).click()
     page.click('.wrap > .extra summary')
     page.locator('.extra input').nth(1).fill('Not saved')
-    assert page.evaluate('Object.keys(localStorage)') == ['umrah.ticks.v2']
+    assert sorted(page.evaluate('Object.keys(localStorage)')) == ['umrah.ticks.v2', 'umrah.updated.v1']
     assert page.evaluate("JSON.parse(localStorage.getItem('umrah.ticks.v2'))") == {
         'doc-01': 'done', 'doc-02': 'na'}
     page.reload()
