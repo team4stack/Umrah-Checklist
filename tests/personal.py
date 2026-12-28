@@ -47,6 +47,7 @@ with sync_playwright() as p:
     expect(page.locator('.row:visible')).to_have_count(2)
     expect(page.locator('.items .topic:visible')).to_have_count(2)
     page.once('dialog', lambda d: d.accept())
+    page.click('.settings summary')
     page.click('.danger')
     expect(page.locator('#name')).to_have_value('')
     assert page.evaluate('localStorage.length') == 0

@@ -28,34 +28,6 @@ export function readProgress(storage) {
 }
 
 export const dateKey = "umrah.updated.v1";
-export function makeBackup(statuses, updatedAt) {
-  return JSON.stringify(
-    {
-      app: "umrah-checklist",
-      version: 1,
-      updatedAt: updatedAt ?? null,
-      statuses: ticks(statuses),
-    },
-    null,
-    2,
-  );
-}
-export function parseBackup(text) {
-  if (text.length > 32000) throw Error("Backup too large");
-  const data = JSON.parse(text);
-  if (
-    data?.app !== "umrah-checklist" ||
-    data.version !== 1 ||
-    !data.statuses ||
-    typeof data.statuses !== "object" ||
-    Array.isArray(data.statuses)
-  )
-    throw Error("Invalid backup");
-  const clean = ticks(data.statuses);
-  if (Object.keys(clean).length !== Object.keys(data.statuses).length)
-    throw Error("Unknown item or status");
-  return clean;
-}
 const shoppingIds = new Set([
   "doc-21",
   "fam-01",

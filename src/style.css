@@ -160,7 +160,7 @@ header button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   max-width: 1090px;
-  margin: clamp(20px, 5vh, 72px) auto 36px;
+  margin: clamp(12px, 3vh, 44px) auto 22px;
   width: 94%;
   background: #fff;
   border-radius: 32px;
@@ -285,7 +285,7 @@ form small {
 .wrap {
   width: min(94%, 790px);
   margin: 18px auto 0;
-  padding-bottom: 72px;
+  padding-bottom: 0;
 }
 .wrap > h1 {
   margin-bottom: 18px;
@@ -302,7 +302,8 @@ form small {
 .sticky {
   padding: 16px 24px;
   color: white;
-  background: var(--green);
+  background:
+    radial-gradient(ellipse at 100% 0%, #16725f, transparent 75%), var(--green);
 }
 .sticky {
   position: sticky;
@@ -321,7 +322,7 @@ form small {
 .sticky [role="status"] {
   justify-content: center;
   color: #d8efe3;
-  margin-top: 3px;
+  margin-top: 9px;
 }
 .sticky button {
   font-size: 1em;
@@ -348,17 +349,12 @@ progress::-moz-progress-bar {
   background: var(--gold);
 }
 .tools {
-  margin: 20px 0;
+  margin: 14px 0;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
 }
-.tools .input,
-.tools input:not([type="checkbox"]) {
-  flex: 1 1 180px;
-}
-.tools label {
-  min-height: 46px;
-  cursor: pointer;
+.tools .input {
+  flex: 1 1 260px;
 }
 .head {
   width: 100%;
@@ -508,7 +504,7 @@ details[open] > summary:after {
   .welcome {
     display: block;
     max-width: 520px;
-    margin: 4px auto 24px;
+    margin: 4px auto 14px;
     border-radius: 22px;
   }
   .intro {
@@ -697,75 +693,150 @@ details[open] > summary:after {
     display: none !important;
   }
 }
+.active header {
+  max-width: 850px;
+}
+.views {
+  display: grid;
+  grid-template-columns: 0.75fr 1fr 1.3fr;
+  flex: 1 1 307px;
+  padding: 4px;
+  border: 1px solid #cddfd6;
+  background: #e9f0eb;
+  border-radius: 16px;
+}
+.views button {
+  border: none;
+  background: transparent;
+  padding: 6px 3px;
+  font-size: 0.91em;
+  gap: 5px;
+  min-height: 46px;
+  border-radius: 12px;
+}
+.views button[aria-pressed="true"] {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 2px 6px #14382822;
+}
+.views button[aria-pressed="false"]:hover {
+  background: #fff;
+}
+.updated,
 .device,
-.backup,
 .connection,
-.updated {
+.credit,
+.credit a {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 7px;
+}
+.updated {
+  font-size: 0.95em;
+  color: #e0f1ea;
   flex-wrap: wrap;
+  row-gap: 0;
+}
+.totals span {
+  flex: 1;
+  text-align: center;
+}
+.totals span + span {
+  border-inline-start: 1px solid #ffffff4d;
+}
+.sticky .totals {
+  gap: 0;
+}
+.sticky .flex:first-child {
+  font-size: 1.08em;
+}
+.printAction {
+  width: 100%;
+  border: 1px solid #9abdae;
+  background: #f1f8f3;
+}
+.settings {
+  background: transparent;
+  padding: 4px 18px;
+  box-shadow: none;
+}
+.settings summary {
+  font-size: 0.95em;
+  font-weight: 700;
+  color: #47645d;
+}
+.settings .actions {
+  margin: 8px 0 14px;
 }
 .device {
-  max-width: 1090px;
-  width: 94%;
-  margin: 0 auto 16px;
-  justify-content: space-between;
-  color: var(--green);
-  font-size: 0.88em;
-}
-.active .device {
   max-width: 790px;
+  margin: 0 auto 9px;
+  flex-wrap: wrap;
+  gap: 6px 18px;
 }
 .device button,
-.backup button,
-.shop {
-  padding: 8px 12px;
-  min-height: 45px;
-  font-size: 0.93em;
+.connection {
+  font-size: 0.86em;
+  color: #45645d;
 }
 .device button {
-  background: #e6f2ec;
-  border-color: #c5dfd5;
+  background: none;
+  min-height: 44px;
+  border: 0;
+  padding: 5px;
+}
+.device button:hover {
+  text-decoration: underline;
 }
 .installHelp {
   flex-basis: 100%;
-  padding: 5px 16px;
   background: white;
-  border-radius: 14px;
+  border-radius: 15px;
+  padding: 8px 18px;
+  text-align: start;
 }
-.updated {
-  margin: -10px 0 15px;
-  font-size: 0.85em;
+footer {
+  margin: 0 auto;
+  padding: 0 0 18px;
+  width: 94%;
+  max-width: 1090px;
 }
-.backup {
-  margin: 12px 0;
-  font-size: 0.95em;
+.credit {
+  font:
+    600 0.88rem Nunito,
+    sans-serif;
+  color: #526962;
+  gap: 5px;
 }
-.backup button {
-  flex: 1;
-  white-space: nowrap;
-  padding: 8px;
+.credit:before,
+.credit:after {
+  content: "";
+  width: clamp(20px, 9vw, 110px);
+  height: 1px;
+  background: #c4b387;
+  margin: 0 8px;
 }
-.backup span {
-  flex-basis: 100%;
-  font-size: 0.95em;
+.credit a {
+  color: var(--green);
+  gap: 2px;
+  font-weight: 950;
+  text-decoration: none;
+  min-height: 44px;
 }
-.backup input[hidden] {
-  display: none;
-}
-.welcome .backup {
-  margin: 16px 0 0;
-}
-.welcome .backup button {
-  background: transparent;
-  border-color: transparent;
+.credit a:hover {
   text-decoration: underline;
-  text-underline-offset: 4px;
 }
-.shop[aria-pressed="true"] {
-  background: var(--green);
-  color: white;
+.credit a svg {
+  color: #93641a;
+}
+.bismillah:before,
+.bismillah:after {
+  content: "✦";
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 0.75rem;
+  margin: 0 12px;
 }
 @media screen {
   .shopping .verification,
@@ -773,24 +844,65 @@ details[open] > summary:after {
   .shopping .note {
     display: none;
   }
+  .row,
+  .head,
+  .topic summary {
+    scroll-margin-top: 185px;
+  }
 }
-@media (max-width: 400px) {
-  .device,
-  .backup {
-    font-size: 0.84rem;
+@media (max-width: 760px) {
+  .tools {
+    gap: 9px;
   }
-  .device button {
-    gap: 4px;
-    padding: 6px 8px;
+  .tools .input,
+  .views {
+    flex-basis: 100%;
   }
-  .backup button {
-    gap: 4px;
-    padding: 6px;
+  .wrap {
+    margin-top: 3px;
+  }
+  .wrap h1 {
+    font-size: 1.37em;
+    margin: 7px 2px 14px;
+  }
+  .sticky {
+    padding: 10px 14px;
+  }
+  .sticky [role="status"] {
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+  .device {
+    gap: 4px 12px;
+    margin-bottom: 0;
+    font-size: 0.94em;
+  }
+  .intro img {
+    max-width: 235px;
+  }
+  .intro {
+    padding-top: 18px;
+  }
+  .credit:before,
+  .credit:after {
+    margin: 0 4px;
+  }
+  .settings .actions {
+    flex-wrap: wrap;
+  }
+  .settings button {
+    flex: 1 1 120px;
+  }
+  .views button {
+    font-size: 0.9rem;
+  }
+  [dir="rtl"] .views button {
+    font-size: 1.04rem;
   }
 }
 @media print {
-  .device,
-  .backup,
+  footer,
+  .settings,
   .shoppingHint {
     display: none !important;
   }

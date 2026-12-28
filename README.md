@@ -10,11 +10,11 @@ The app runs entirely in the browser. It stores checked and N/A item IDs in loca
 
 Use the same browser profile and site address to continue. Anyone sharing the browser profile can see the progress. Clearing site data, opening a different domain or using another device will not restore it. Use the print button to keep a PDF. There is no account, organizer dashboard, remote database or sync service.
 
-## Install and back up
+## Install and use offline
 
-Open the hosted site online and wait for “Offline bhi tayyar”. The service worker caches the current build, including fonts and illustrations. On Chrome use the install button. On iOS use Safari → Share → Add to Home Screen. Close all tabs and reopen to pick up a waiting release. Browser storage can be evicted.
+Open the hosted site online and wait for “Offline bhi tayyar”. The service worker caches the current build, including fonts and illustrations. On Chrome use the install button in the footer. On iOS use Safari → Share → Add to Home Screen. Close all tabs and reopen to pick up a waiting release. Browser storage can be evicted.
 
-“Shopping list” shows pending supplies only. Ticking a purchase updates the full checklist. “Backup lein” downloads selections and a timestamp as a private JSON file. Keep it safe. Open “Purana backup kholein” on the welcome page or “Restore karein” on a checklist. Confirm replacement after checking the counts. Restoring records a new local update time. No name or label fields are in the backup.
+“Shopping” shows pending supplies only. Ticking a purchase updates the full checklist. The “Sirf baqi” filter shows unfinished tasks across all categories.
 
 ## Run and publish
 
@@ -30,4 +30,4 @@ Open **Zaroori Hidayaat** below the progress bar or open a relevant checklist ca
 
 Run `npm test` for bilingual content, progress math and storage migration. After `npm run offline`, use `python tests/personal.py` with Python Playwright and Chromium on PATH for the offline mobile test.
 
-Run `python tests/pwa.py <site-url-with-trailing-slash>` to check the service worker, offline reopen, shopping, backup and restore in isolated Chromium contexts.
+Run `python tests/pwa.py <site-url-with-trailing-slash>` to check the service worker, offline reopen, shopping, filters and the footer in isolated Chromium contexts.

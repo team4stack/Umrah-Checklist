@@ -1,4 +1,4 @@
-import { Install, Backup, Updated } from "./Device";
+import { Install, Updated } from "./Device";
 import { shoppingItem } from "./progress";
 import { usePersonal } from "./usePersonal";
 import React, { useState } from "react";
@@ -25,7 +25,8 @@ import {
   Droplets,
   ShoppingBag,
   FileText,
-  CheckCheck,
+  Settings2,
+  ArrowUpRight,
   ClipboardCheck,
 } from "lucide-react";
 import { CATEGORIES, PACK_ITEMS, VERIFY_ITEMS, ALL_ITEMS } from "./catalog.ts";
@@ -108,7 +109,6 @@ function Welcome({ t, model }) {
             "نشان اور وقت اسی براؤزر میں محفوظ ہوں گے",
           )}
         </small>
-        <Backup t={t} model={model} />
       </form>
     </main>
   );
@@ -133,7 +133,8 @@ function Category({
     [...Object.values(i.label), ...Object.values(c.title)].some((x) =>
       x.toLowerCase().includes(query),
     );
-  const expanded = query || shopping ? open !== false : open === true;
+  const expanded =
+    query || shopping || remaining ? open !== false : open === true;
   return (
     <section
       className={"panel category " + (c.items.some(visible) ? "" : "filtered")}
@@ -227,9 +228,15 @@ function Checklist({ t, l, model, message }) {
   const s = stats(PACK_ITEMS, statuses),
     v = stats(VERIFY_ITEMS, statuses);
   const [query, set] = useState(""),
-    [remaining, filter] = useState(false),
-    [shopping, shop] = useState(false),
+    [view, selectView] = useState("all"),
     [opens, expand] = useState({ doc: true });
+  const shopping = view === "shopping",
+    remaining = view === "remaining";
+  function choose(next) {
+    selectView(next);
+    set("");
+    expand(next === "all" ? { doc: true } : {});
+  }
   return (
     <main className="wrap">
       <h1>
@@ -241,7 +248,6 @@ function Checklist({ t, l, model, message }) {
           t("Aap ki checklist", "آپ کی فہرست")
         )}
       </h1>
-      <Updated time={model.list.updatedAt} t={t} l={l} />
       <div className="sticky">
         <div className="flex">
           <strong>{t("Aap ki tayyari", "آپ کی تیاری")}</strong>
@@ -262,8 +268,11 @@ function Checklist({ t, l, model, message }) {
           <span>{s.na} N/A</span>
         </div>
         <div role="status">
-          {state === "saved" && <CheckCheck size={18} />}
-          {message}
+          {state === "saved" && model.list.updatedAt ? (
+            <Updated time={model.list.updatedAt} t={t} l={l} />
+          ) : (
+            message
+          )}
         </div>
       </div>
       {s.pct === 100 && (
@@ -274,7 +283,6 @@ function Checklist({ t, l, model, message }) {
           )}
         </p>
       )}
-      <Backup t={t} model={model} />
       <Guidance t={t} />
       <div className="tools">
         <div className="input">
@@ -286,43 +294,42 @@ function Checklist({ t, l, model, message }) {
             value={query}
             onChange={(e) => {
               set(e.target.value);
-              expand(e.target.value || shopping ? {} : { doc: true });
+              expand(
+                e.target.value || shopping || remaining ? {} : { doc: true },
+              );
             }}
           />
         </div>
-        <button
-          type="button"
-          className="shop"
-          aria-pressed={shopping}
-          onClick={() => {
-            shop(!shopping);
-            set("");
-            filter(false);
-            expand(shopping ? { doc: true } : {});
-          }}
+        <div
+          className="views"
+          role="group"
+          aria-label={t("Checklist dekhein", "فہرست دیکھیں")}
         >
-          <ShoppingBag size={19} />
-          {shopping
-            ? t("Poori checklist", "پوری فہرست")
-            : t("Shopping list", "خریداری کی فہرست")}
-          {!shopping &&
-            " · " +
-              PACK_ITEMS.filter((i) => shoppingItem(i) && !statuses[i.id])
-                .length}
-        </button>
-        {!shopping && (
-          <label className="flex">
-            <input
-              type="checkbox"
-              checked={remaining}
-              onChange={() => filter(!remaining)}
-            />
-            {t("Sirf baqi cheezein", "صرف باقی چیزیں")}
-          </label>
-        )}
+          <button aria-pressed={view === "all"} onClick={() => choose("all")}>
+            {t("Sab", "سب")}
+          </button>
+          <button aria-pressed={remaining} onClick={() => choose("remaining")}>
+            {t("Sirf baqi", "صرف باقی")}
+          </button>
+          <button
+            className="shop"
+            aria-pressed={shopping}
+            onClick={() => choose("shopping")}
+          >
+            <ShoppingBag size={17} />
+            {t("Shopping", "خریداری")}
+          </button>
+        </div>
       </div>
       {shopping && (
         <p className="shoppingHint">
+          <b>
+            {
+              PACK_ITEMS.filter((i) => shoppingItem(i) && !statuses[i.id])
+                .length
+            }{" "}
+            {t("baqi", "باقی")} ·{" "}
+          </b>
           {t(
             "Sirf khareedari ki baqi cheezein. Tik lagane par cheez poori checklist mein bhi tayyar ho jayegi.",
             "صرف خریداری کی باقی چیزیں۔ نشان لگانے پر چیز پوری فہرست میں بھی تیار ہو جائے گی۔",
@@ -361,7 +368,9 @@ function Checklist({ t, l, model, message }) {
                   expand({
                     ...opens,
                     [c.id]:
-                      query || shopping ? opens[c.id] === false : !opens[c.id],
+                      query || shopping || remaining
+                        ? opens[c.id] === false
+                        : !opens[c.id],
                   }),
               }}
             />
@@ -372,7 +381,7 @@ function Checklist({ t, l, model, message }) {
         </p>
       </div>
       <div className="actions">
-        <button className="primary" onClick={() => print("list")}>
+        <button className="printAction" onClick={() => print("list")}>
           <Printer />
           {t(
             "Checklist print ya PDF save karein",
@@ -381,32 +390,38 @@ function Checklist({ t, l, model, message }) {
         </button>
       </div>
       <Stickers t={t} name={name} />
-      <div className="actions flex">
-        <button
-          onClick={() => {
-            if (confirm(t("Saare nishaan hata dein?", "تمام نشان ہٹا دیں؟")))
-              change(Object.fromEntries(ALL_ITEMS.map((i) => [i.id, null])));
-          }}
-        >
-          {t("Reset karein", "دوبارہ شروع کریں")}
-        </button>
-        <button
-          className="danger"
-          onClick={() => {
-            if (
-              confirm(
-                t(
-                  "Is browser se checklist mita dein?",
-                  "اس براؤزر سے فہرست حذف کریں؟",
-                ),
+      <details className="settings panel">
+        <summary>
+          <Settings2 size={20} />
+          {t("Checklist ki settings", "فہرست کی ترتیبات")}
+        </summary>
+        <div className="actions flex">
+          <button
+            onClick={() => {
+              if (confirm(t("Saare nishaan hata dein?", "تمام نشان ہٹا دیں؟")))
+                change(Object.fromEntries(ALL_ITEMS.map((i) => [i.id, null])));
+            }}
+          >
+            {t("Reset karein", "دوبارہ شروع کریں")}
+          </button>
+          <button
+            className="danger"
+            onClick={() => {
+              if (
+                confirm(
+                  t(
+                    "Is browser se checklist mita dein?",
+                    "اس براؤزر سے فہرست حذف کریں؟",
+                  ),
+                )
               )
-            )
-              remove();
-          }}
-        >
-          {t("Checklist mita dein", "فہرست حذف کریں")}
-        </button>
-      </div>
+                remove();
+            }}
+          >
+            {t("Checklist mita dein", "فہرست حذف کریں")}
+          </button>
+        </div>
+      </details>
     </main>
   );
 }
@@ -444,12 +459,25 @@ function App() {
           {t("اردو", "Roman Urdu")}
         </button>
       </header>
-      <Install t={t} />
       {model.list ? (
         <Checklist {...{ l, t, message, model }} />
       ) : (
         <Welcome t={t} model={model} />
       )}
+      <footer>
+        <Install t={t} />
+        <div className="credit" dir="ltr" lang="en">
+          Powered by{" "}
+          <a
+            href="https://www.team4stack.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Team4Stack
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }

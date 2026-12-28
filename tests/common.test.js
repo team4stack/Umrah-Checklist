@@ -62,21 +62,7 @@ test("migration drops names and draft input and retains only valid ticks", () =>
     "doc-01": "done",
   });
 });
-import { makeBackup, parseBackup, shoppingItem } from "../src/progress.js";
-test("backup roundtrip strips form data and rejects unsupported or malformed selections", () => {
-  const original = { "doc-12": "done", "car-01": "na" };
-  const text = makeBackup({ ...original, name: "Private" }, 123);
-  assert.ok(!text.includes("Private"));
-  assert.deepEqual(parseBackup(text), original);
-  for (const broken of [
-    "{}",
-    "not json",
-    text.replace('"done"', '"yes"'),
-    text.replace("doc-12", "doc-99"),
-    text.replace('"version": 1', '"version": 9'),
-  ])
-    assert.throws(() => parseBackup(broken));
-});
+import { shoppingItem } from "../src/progress.js";
 test("shopping list excludes appointments, verification and paperwork", () => {
   assert.equal(VERIFY_ITEMS.filter(shoppingItem).length, 0);
   const ids = PACK_ITEMS.filter(shoppingItem).map((i) => i.id);

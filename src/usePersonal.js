@@ -64,8 +64,6 @@ export function usePersonal() {
         statuses: ticks({ ...list.statuses, ...patch }),
         updatedAt: Date.now(),
       }),
-    replace: (statuses) =>
-      save({ name: list?.name || "", statuses, updatedAt: Date.now() }),
     remove: () => save(null),
   };
 }

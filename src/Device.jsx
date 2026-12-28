@@ -1,13 +1,5 @@
-import React, { useEffect, useState, useRef } from "react";
-import {
-  Download,
-  Upload,
-  Smartphone,
-  WifiOff,
-  CheckCircle2,
-  Clock3,
-} from "lucide-react";
-import { makeBackup, parseBackup } from "./progress";
+import React, { useEffect, useState } from "react";
+import { Smartphone, WifiOff, CheckCircle2, Clock3 } from "lucide-react";
 
 const hosted = !!document.querySelector("link[rel=manifest]");
 let installation;
@@ -92,8 +84,8 @@ export function Install({ t }) {
           </p>
           <p>
             {t(
-              "iPhone par Safari mein Share dabayein, phir “Add to Home Screen” aur “Add”. Pehle backup rakh lein.",
-              "آئی فون پر سفاری میں شیئر دبائیں، پھر “Add to Home Screen” اور “Add”۔ پہلے بیک اپ رکھ لیں۔",
+              "iPhone par Safari mein Share dabayein, phir “Add to Home Screen” aur “Add”.",
+              "آئی فون پر سفاری میں شیئر دبائیں، پھر “Add to Home Screen” اور “Add”۔",
             )}
           </p>
         </div>
@@ -115,107 +107,5 @@ export function Updated({ time, t, l }) {
         }).format(time)}
       </time>
     </small>
-  );
-}
-
-export function Backup({ t, model }) {
-  const input = useRef(null);
-  const [report, set] = useState("");
-  function download() {
-    const blob = new Blob(
-      [makeBackup(model.list.statuses, model.list.updatedAt)],
-      { type: "application/json" },
-    );
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "umrah-" + new Date().toISOString().slice(0, 10) + ".json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    set("download");
-  }
-  async function load(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      if (file.size > 32000) throw Error();
-      const data = parseBackup(await file.text());
-      const done = Object.values(data).filter((v) => v === "done").length;
-      const counts =
-        done +
-        t(" tayyar", " تیار") +
-        " · " +
-        (Object.keys(data).length - done) +
-        " N/A";
-      if (
-        !confirm(
-          counts +
-            "\n" +
-            (model.list
-              ? t(
-                  "Maujooda nishaan is backup se badal dein?",
-                  "موجودہ نشان اس بیک اپ سے بدل دیں؟",
-                )
-              : t("Yeh checklist kholein?", "یہ فہرست کھولیں؟")),
-        )
-      )
-        return;
-      model.replace(data);
-      set("restored");
-    } catch {
-      set("invalid");
-    }
-  }
-  return (
-    <div className="backup">
-      {model.list && (
-        <button type="button" onClick={download}>
-          <Download size={19} />
-          {t("Backup lein", "بیک اپ لیں")}
-        </button>
-      )}
-      <input
-        ref={input}
-        hidden
-        type="file"
-        accept=".json,application/json"
-        onChange={load}
-      />
-      <button
-        type="button"
-        onClick={() => {
-          set("");
-          input.current.click();
-        }}
-      >
-        <Upload size={19} />
-        {model.list
-          ? t("Restore karein", "بحال کریں")
-          : t("Purana backup kholein", "پرانا بیک اپ کھولیں")}
-      </button>
-      {report && (
-        <span role={report === "invalid" ? "alert" : "status"}>
-          {
-            {
-              invalid: t(
-                "File durust nahi. Umrah checklist ki JSON file chunein.",
-                "فائل درست نہیں۔ عمرہ فہرست کی JSON فائل چنیں۔",
-              ),
-              download: t(
-                "Downloads mein JSON file dekhein. Doosre phone par yahi file restore karein.",
-                "ڈاؤن لوڈز میں JSON فائل دیکھیں۔ دوسرے فون پر یہی فائل بحال کریں۔",
-              ),
-              restored:
-                model.state === "saved"
-                  ? t("Backup bahal ho gaya.", "بیک اپ بحال ہو گیا۔")
-                  : t(
-                      "Backup khula lekin save nahi hua.",
-                      "بیک اپ کھلا لیکن محفوظ نہیں ہوا۔",
-                    ),
-            }[report]
-          }
-        </span>
-      )}
-    </div>
   );
 }
