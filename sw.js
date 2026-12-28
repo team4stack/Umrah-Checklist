@@ -1,4 +1,4 @@
-const version="8d2885b14bd976b04063", files=["assets/fraunces-latin-wght-italic-CHKV5XWK.woff2","assets/fraunces-latin-wght-normal-DRXgLVFf.woff2","assets/index-BekictK6.js","assets/index-CanPYoL1.css","assets/noto-naskh-arabic-arabic-500-normal-VZpd8QGj.woff2","assets/nunito-sans-latin-wght-normal-Cm09KY_R.woff2","icon-180.png","icon-192.png","icon-512.png","index.html","makkah.webp","manifest.webmanifest","mark.svg"];
+const version="5ad7d33accd0c4110eb7", files=["assets/fraunces-latin-wght-italic-CHKV5XWK.woff2","assets/fraunces-latin-wght-normal-DRXgLVFf.woff2","assets/index-BnWzXMHB.js","assets/index-CanPYoL1.css","assets/noto-naskh-arabic-arabic-500-normal-VZpd8QGj.woff2","assets/nunito-sans-latin-wght-normal-Cm09KY_R.woff2","icon-180.png","icon-192.png","icon-512.png","index.html","makkah.webp","manifest.webmanifest","mark.svg"];
 // cache.js prepends the revision and the exact files in this build.
 const scope = self.registration.scope;
 const prefix = "umrah-checklist-" + scope + "-";
